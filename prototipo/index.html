@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HDTI - protótipo de telas</title>
+<style>
+body{font:15px system-ui;margin:0;background:#f4f5f7;color:#1c2330}
+nav{background:#1c2330;padding:10px}nav a{color:#fff;margin-right:14px;text-decoration:none}
+section{background:#fff;margin:16px auto;max-width:760px;padding:18px 22px;border-radius:8px;box-shadow:0 1px 3px #0002}
+h2{margin-top:0}label{display:block;margin:10px 0 3px}input,select,textarea,button{font:inherit;padding:7px;width:100%;box-sizing:border-box}
+button{width:auto;background:#1c5fd4;color:#fff;border:0;border-radius:4px;padding:8px 16px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e3e5e8;padding:6px;text-align:left}
+.tag{padding:2px 8px;border-radius:10px;background:#e8eefc}.venc{background:#fde4e4}
+</style></head><body>
+<nav><a href="#login">Login</a><a href="#abrir">Abrir chamado</a><a href="#meus">Meus chamados</a><a href="#fila">Fila</a><a href="#detalhe">Detalhe</a><a href="#painel">Painel</a></nav>
+<section id="login"><h2>Login</h2><label>E-mail<input type="email"></label><label>Senha<input type="password"></label>
+<label><input type="checkbox" style="width:auto"> Manter conectado</label><p><button>Entrar</button> <a href="#">Esqueci a senha</a></p></section>
+<section id="abrir"><h2>Abrir chamado</h2>
+<label>Serviço<select><option>Hardware / Computador não liga</option><option>Software / Instalação (exige aprovação)</option></select></label>
+<label>Título<input></label><label>Descrição<textarea rows="4"></textarea></label>
+<label>Impacto<select><option>Só eu</option><option>Meu setor</option><option>Toda a filial</option><option>Toda a empresa</option></select></label>
+<label>Urgência<select><option>Baixa</option><option>Média</option><option>Alta</option></select></label>
+<p>Prioridade calculada: <span class="tag">Média</span> · prazo de resposta: 4 h úteis</p><button>Abrir</button></section>
+<section id="meus"><h2>Meus chamados</h2><table><tr><th>Número</th><th>Título</th><th>Status</th><th>Prioridade</th></tr>
+<tr><td>CH-2026-000001</td><td>Notebook não liga</td><td><span class="tag">Em atendimento</span></td><td>Alta</td></tr></table></section>
+<section id="fila"><h2>Fila N1</h2><table><tr><th>Número</th><th>Prioridade</th><th>Prazo de resposta</th><th></th></tr>
+<tr><td>CH-2026-000002</td><td>Crítica</td><td class="venc">vencido há 10 min</td><td><button>Assumir</button></td></tr></table></section>
+<section id="detalhe"><h2>CH-2026-000001 · Notebook não liga</h2>
+<p><span class="tag">Em atendimento</span> Prioridade Alta · Prazo de solução: 02/12 15:00</p>
+<h3>Mensagens</h3><p><b>Ulisses:</b> Não liga desde ontem.</p><p><i>Nota interna (só TI):</i> Testar fonte.</p>
+<button>Pausar</button> <button>Escalar N2</button> <button>Resolver</button>
+<h3>Histórico</h3><ul><li>Novo → Em atendimento (Nando)</li></ul></section>
+<section id="painel"><h2>Painel de SLA</h2><p>Período <input type="date" style="width:auto"> a <input type="date" style="width:auto"> <button>Filtrar</button> <button>Exportar CSV</button></p>
+<table><tr><th>SLA resposta</th><th>SLA solução</th><th>Vencidos</th><th>Satisfação</th><th>1º nível</th></tr><tr><td>92%</td><td>88%</td><td>3</td><td>4,3</td><td>71%</td></tr></table></section>
+</body></html>
