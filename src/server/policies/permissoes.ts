@@ -12,6 +12,10 @@ export const permissoes = {
   'inventario.consultar': ['ADM', 'N1', 'N2', 'COO'], // premissa: quem edita consulta (menor privilégio)
   'parametro_sla.editar': ['ADM', 'COO'],
   'parametro_sla.consultar': ['ADM', 'N1', 'N2', 'COO'],
+  // E5
+  'chamado.abrir': ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'],
+  'chamado.aprovar_servico': ['GES', 'COO'], // L04: GES e COO aprovam e reprovam
+  'chamado.alterar_prioridade': ['N1', 'N2', 'COO'], // L16
 } as const satisfies Record<string, readonly Perfil[]>;
 
 export type Acao = keyof typeof permissoes;

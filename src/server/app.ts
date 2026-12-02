@@ -8,6 +8,7 @@ import { carregarSessao } from './middleware/sessao';
 import { rotasAtivos } from './routes/ativos';
 import { rotasAuth } from './routes/auth';
 import { rotasServicos } from './routes/catalogo';
+import { rotasChamados } from './routes/chamados';
 import { rotasParametrosSla } from './routes/parametros-sla';
 import { rotasSetores } from './routes/setores';
 import { rotasUsuarios } from './routes/usuarios';
@@ -31,6 +32,7 @@ export function criarApp(ctx: Contexto): Express {
   api.use('/servicos', rotasServicos(ctx));
   api.use('/ativos', rotasAtivos(ctx));
   api.use('/parametros-sla', rotasParametrosSla(ctx));
+  api.use('/chamados', rotasChamados(ctx));
   api.use(naoEncontrado);
 
   app.use('/api', api);

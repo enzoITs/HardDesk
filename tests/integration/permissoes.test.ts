@@ -36,6 +36,11 @@ const ROTAS: { metodo: 'get' | 'post' | 'put' | 'patch'; url: string; body?: unk
   { metodo: 'put', url: '/api/ativos/999', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   { metodo: 'patch', url: '/api/ativos/999/status', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   { metodo: 'post', url: '/api/ativos/999/transferir', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  // chamados (E5): abrir é de todos; transições são autorizadas pela tabela de estados (403 só dentro da regra)
+  { metodo: 'get', url: '/api/chamados', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/chamados/999', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/chamados', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/chamados/999/transicoes', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   // parâmetros de SLA
   { metodo: 'get', url: '/api/parametros-sla', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   { metodo: 'put', url: '/api/parametros-sla', body: {}, permitidos: ['ADM', 'COO'] },

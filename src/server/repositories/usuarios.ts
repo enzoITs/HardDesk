@@ -61,3 +61,10 @@ export const bloquearLogin = (db: Db, id: number, ate: Date) =>
 
 export const zerarLogin = (db: Db, id: number) =>
   db('usuario').where({ id_usuario: id }).update({ bloqueado_ate: null, tentativas_login: 0 });
+
+/** Ids de usuários ativos com os perfis dados (opcionalmente de um setor). Para notificações. */
+export const idsAtivosPorPerfil = (db: Db, perfis: string[], setorId?: number) => {
+  const q = db('usuario').where('status_usuario', 'ATIVO').whereIn('perfil_acesso', perfis);
+  if (setorId !== undefined) q.andWhere('setor_id', setorId);
+  return q.pluck('id_usuario') as Promise<number[]>;
+};

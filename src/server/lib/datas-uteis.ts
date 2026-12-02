@@ -31,7 +31,7 @@ const secs = (a: DateTime, b: DateTime) => (b.toMillis() - a.toMillis()) / 1000;
 /** Soma `segundos` úteis a partir de `inicio`. 0 segundos devolve o próprio instante. */
 export function somarSegundosUteis(inicio: Date, segundos: number, cal: Calendario): Date {
   if (!(segundos > 0)) return new Date(inicio);
-  let cursor = DateTime.fromJSDate(inicio, { zone: cal.zona });
+  let cursor: DateTime = DateTime.fromJSDate(inicio, { zone: cal.zona });
   let restante = segundos;
   for (let guarda = 0; guarda < 100_000; guarda++) {
     if (diaUtil(cursor, cal)) {
@@ -52,7 +52,7 @@ export function somarSegundosUteis(inicio: Date, segundos: number, cal: Calendar
 export function segundosUteisEntre(a: Date, b: Date, cal: Calendario): number {
   if (b <= a) return 0;
   const fimTotal = DateTime.fromJSDate(b, { zone: cal.zona });
-  let cursor = DateTime.fromJSDate(a, { zone: cal.zona });
+  let cursor: DateTime = DateTime.fromJSDate(a, { zone: cal.zona });
   let total = 0;
   while (cursor < fimTotal) {
     if (diaUtil(cursor, cal)) {
