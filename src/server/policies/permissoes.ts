@@ -5,6 +5,13 @@ import type { Perfil } from '../lib/contexto';
 export const permissoes = {
   'usuario.gerenciar': ['ADM'],
   'setor.gerenciar': ['ADM'],
+  // E4
+  'catalogo.editar': ['ADM', 'COO'],
+  'catalogo.consultar': ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'],
+  'inventario.editar': ['ADM', 'N1', 'N2', 'COO'],
+  'inventario.consultar': ['ADM', 'N1', 'N2', 'COO'], // premissa: quem edita consulta (menor privilégio)
+  'parametro_sla.editar': ['ADM', 'COO'],
+  'parametro_sla.consultar': ['ADM', 'N1', 'N2', 'COO'],
 } as const satisfies Record<string, readonly Perfil[]>;
 
 export type Acao = keyof typeof permissoes;

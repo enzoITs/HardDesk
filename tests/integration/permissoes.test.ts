@@ -23,6 +23,22 @@ const ROTAS: { metodo: 'get' | 'post' | 'put' | 'patch'; url: string; body?: unk
   { metodo: 'put', url: '/api/usuarios/999', body: {}, permitidos: ['ADM'] },
   { metodo: 'patch', url: '/api/usuarios/999/status', body: {}, permitidos: ['ADM'] },
   { metodo: 'post', url: '/api/usuarios/999/redefinir-senha', body: {}, permitidos: ['ADM'] },
+  // E4 (§6): catálogo
+  { metodo: 'get', url: '/api/servicos', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/servicos/999', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/servicos', body: {}, permitidos: ['ADM', 'COO'] },
+  { metodo: 'put', url: '/api/servicos/999', body: {}, permitidos: ['ADM', 'COO'] },
+  { metodo: 'patch', url: '/api/servicos/999/status', body: {}, permitidos: ['ADM', 'COO'] },
+  // inventário
+  { metodo: 'get', url: '/api/ativos', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  { metodo: 'get', url: '/api/ativos/999', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  { metodo: 'post', url: '/api/ativos', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  { metodo: 'put', url: '/api/ativos/999', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  { metodo: 'patch', url: '/api/ativos/999/status', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  { metodo: 'post', url: '/api/ativos/999/transferir', body: {}, permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  // parâmetros de SLA
+  { metodo: 'get', url: '/api/parametros-sla', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
+  { metodo: 'put', url: '/api/parametros-sla', body: {}, permitidos: ['ADM', 'COO'] },
 ];
 
 describe('matriz de permissões (6 perfis + anônimo)', () => {
