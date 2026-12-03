@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import type { Ator, Contexto } from '../lib/contexto';
 import { erroNaoEncontrado, erroRegra, erroValidacao, erroVersao } from '../lib/erros';
 import type { Db } from '../lib/db';
@@ -13,6 +14,7 @@ import { proximoNumeroChamado } from '../repositories/sequencia-chamado';
 import * as ativos from '../repositories/ativos';
 import * as servicos from '../repositories/servicos';
 import * as setores from '../repositories/setores';
+import { decidirReabertura, DIAS_LIMITE_REABERTURA } from '../lib/reabertura';
 import type { AbrirChamado, TransicaoBody } from '../validators/chamado';
 import { auditar } from './auditoria';
 import { acoesDisponiveis, validarTransicao, type Status } from './maquina-estados';
@@ -26,7 +28,9 @@ export const erroVersaoChamado = () => erroVersao(MSG_VERSAO_CHAMADO);
 const rotulo = (n: string, status: string) => `Chamado ${n}: ${status.toLowerCase().replace(/_/g, ' ')}`;
 
 /** RF07/RN01-RN03: abertura numa única transação (número, prioridade, prazos, status inicial, histórico, notificação). */
-export async function abrir(ctx: Contexto, ator: Ator, d: AbrirChamado) {
+export interface OpcoesAbertura { trx?: Knex.Transaction; origemId?: number; semAprovacao?: boolean }
+
+export async function abrir(ctx: Contexto, ator: Ator, d: AbrirChamado, opc: OpcoesAbertura = {}) {
   const { db, relogio } = ctx;
   const servico = await servicos.buscarServico(db, d.servico_id);
   if (!servico || servico.status_servico !== 'ATIVO') throw erroValidacao({ servico_id: 'Serviço inexistente ou inativo' });
@@ -38,19 +42,19 @@ export async function abrir(ctx: Contexto, ator: Ator, d: AbrirChamado) {
   const agora = relogio.agora();
   const [matriz, parametros] = await Promise.all([carregarMatriz(db), carregarParametros(db)]);
   const prioridade = calcularPrioridade(matriz, d.impacto, d.urgencia);
-  const exigeAprovacao = servico.exige_aprovacao;
+  const exigeAprovacao = servico.exige_aprovacao && !opc.semAprovacao;
   const status: Status = exigeAprovacao ? 'AGUARDANDO_APROVACAO' : 'NOVO';
   // L14: o SLA só começa quando o chamado entra em fila (Novo).
   const inicioSla = exigeAprovacao ? null : agora;
   const prazos = inicioSla ? calcularPrazos(inicioSla, servico, parametros, prioridade, calendarioDe(ctx)) : { prazo_resposta: null, prazo_solucao: null };
 
-  return db.transaction(async (trx) => {
+  const corpo = async (trx: Knex.Transaction) => {
     const numero = await proximoNumeroChamado(trx, anoNegocio(agora, ctx.config.tzNegocio));
     const c = await repo.inserirChamado(trx, {
       numero_chamado: numero, titulo: d.titulo, descricao: d.descricao, solicitante_id: ator.id,
       setor_id: ator.setorId, filial: setor!.filial, servico_id: servico.id_servico, ativo_id: d.ativo_id ?? null,
       impacto: d.impacto, urgencia: d.urgencia, prioridade, status_chamado: status, nivel_atual: 'N1',
-      data_abertura: agora, inicio_sla: inicioSla, ...prazos, ultima_atualizacao_status: agora,
+      data_abertura: agora, inicio_sla: inicioSla, ...prazos, ultima_atualizacao_status: agora, chamado_origem_id: opc.origemId ?? null,
     });
     await inserirHistorico(trx, { chamado_id: c.id_chamado, data_hora: agora, usuario_id: ator.id, acao: 'abrir', status_anterior: null, status_novo: status, comentario: null });
     const prox = exigeAprovacao
@@ -59,7 +63,8 @@ export async function abrir(ctx: Contexto, ator: Ator, d: AbrirChamado) {
     await notificar(ctx, trx, prox, c.id_chamado, exigeAprovacao ? 'aprovacao_pendente' : 'novo_chamado',
       exigeAprovacao ? `Chamado ${numero} aguarda aprovação` : `Novo chamado ${numero} na fila`, ator.id);
     return c;
-  });
+  };
+  return opc.trx ? corpo(opc.trx) : db.transaction(corpo);
 }
 
 export async function obterVisivel(ctx: Contexto, ator: Ator, id: number) {
@@ -164,6 +169,55 @@ export async function transicionar(ctx: Contexto, ator: Ator, id: number, b: Tra
         campos = { atendente_id: alvo.id_usuario, ultimo_atendente_id: alvo.id_usuario, nivel_atual: alvo.perfil_acesso };
         comentario = `Atendimento redistribuído${b.comentario ? `: ${b.comentario}` : ''}`;
         notifica.push({ para: [alvo.id_usuario], tipo: 'redistribuido', msg: `Chamado ${atual.numero_chamado} foi atribuído a você` });
+        break;
+      }
+      case 'resolver': {
+        const tempo = Number(b.dados?.tempo_gasto_minutos);
+        if (!Number.isInteger(tempo) || tempo < 0) throw erroValidacao({ 'dados.tempo_gasto_minutos': 'Informe os minutos gastos (inteiro, 0 ou mais)' });
+        campos = { ...campos, data_resolucao: agora, solucao: String(b.dados?.solucao).trim(), causa: String(b.dados?.causa).trim(), tempo_gasto_minutos: tempo };
+        comentario = `Solução: ${String(b.dados?.solucao).trim()}`;
+        notifica.push({ para: [atual.solicitante_id], tipo: 'resolvido', msg: `Chamado ${atual.numero_chamado} resolvido: avalie o atendimento` });
+        break;
+      }
+      case 'avaliar': {
+        const nota = Number(b.dados?.nota_atendimento);
+        if (!Number.isInteger(nota) || nota < 1 || nota > 5) throw erroValidacao({ 'dados.nota_atendimento': 'A nota deve ser um inteiro de 1 a 5' });
+        await trx('avaliacao').insert({ chamado_id: id, usuario_id: ator.id, nota_atendimento: nota, comentario: b.comentario ?? null, data_hora: agora });
+        campos = { ...campos, data_fechamento: agora };
+        comentario = `Avaliação: nota ${nota}${b.comentario ? ` - ${b.comentario}` : ''}`;
+        notifica.push({ para: atual.atendente_id ? [atual.atendente_id] : atual.ultimo_atendente_id ? [atual.ultimo_atendente_id] : [], tipo: 'avaliado', msg: `Chamado ${atual.numero_chamado} avaliado com nota ${nota}` });
+        break;
+      }
+      case 'reabrir': {
+        const decisao = decidirReabertura(atual.data_resolucao ?? agora, atual.qtd_reaberturas, agora);
+        if (decisao === 'EXPIRADO')
+          throw erroRegra(`A reabertura só é permitida até ${DIAS_LIMITE_REABERTURA} dias corridos após a resolução. Abra um novo chamado`);
+        if (decisao === 'NOVO_CHAMADO') {
+          // 3ª tentativa: novo chamado vinculado ao original (mesma função de abertura) e original encerrado, numa transação
+          const novo = await abrir(ctx, ator, {
+            servico_id: atual.servico_id, titulo: `Reabertura: ${atual.titulo}`.slice(0, 120),
+            descricao: `${atual.descricao}\n\nNovo chamado pela terceira reabertura de ${atual.numero_chamado}. Motivo: ${b.comentario}`.slice(0, 4000),
+            impacto: atual.impacto as AbrirChamado['impacto'], urgencia: atual.urgencia as AbrirChamado['urgencia'], ativo_id: atual.ativo_id,
+          }, { trx, origemId: id, semAprovacao: true });
+          const fechado = await repo.atualizarChamado(trx, id, b.versao, { status_chamado: 'FECHADO', data_fechamento: agora, ultima_atualizacao_status: agora });
+          if (!fechado) throw erroVersaoChamado();
+          await inserirHistorico(trx, { chamado_id: id, data_hora: agora, usuario_id: ator.id, acao: 'reabrir_novo_chamado', status_anterior: status, status_novo: 'FECHADO', comentario: `Limite de reaberturas atingido. Novo chamado: ${novo.numero_chamado}. Motivo: ${b.comentario}` });
+          await notificar(ctx, trx, [novo.solicitante_id], novo.id_chamado, 'reabertura_novo', `Chamado ${atual.numero_chamado} encerrado; novo chamado ${novo.numero_chamado}`, ator.id);
+          return novo;
+        }
+        // 1ª ou 2ª reabertura: o tempo em Resolvido não conta no SLA (L37) -> pausa sintética e prazo recalculado como na retomada
+        const cal = calendarioDe(ctx);
+        const restante = atual.prazo_solucao && atual.data_resolucao ? segundosUteisEntre(atual.data_resolucao, atual.prazo_solucao, cal) : 0;
+        if (atual.data_resolucao)
+          await trx('chamado_pausa').insert({ chamado_id: id, tipo_pausa: 'REABERTURA', inicio_pausa: atual.data_resolucao, fim_pausa: agora, segundos_pausados: Math.round(segundosUteisEntre(atual.data_resolucao, agora, cal)), prazo_solucao_antes: atual.prazo_solucao });
+        const ultimo = atual.ultimo_atendente_id ? await usuariosRepo.buscarUsuario(trx, atual.ultimo_atendente_id) : undefined;
+        campos = {
+          ...campos, qtd_reaberturas: atual.qtd_reaberturas + 1, data_resolucao: null, atendente_id: null,
+          nivel_atual: ultimo?.perfil_acesso === 'N2' ? 'N2' : 'N1', // L36: fila do nível do último atendente
+          prazo_solucao: atual.prazo_solucao ? somarSegundosUteis(agora, restante, cal) : null,
+          alerta_80_enviado: false, alerta_vencido_enviado: false,
+        };
+        notifica.push({ para: atual.ultimo_atendente_id ? [atual.ultimo_atendente_id] : await destinatariosPorPerfil(trx, ['N1']), tipo: 'reaberto', msg: `Chamado ${atual.numero_chamado} reaberto` });
         break;
       }
       case 'aprovar': {

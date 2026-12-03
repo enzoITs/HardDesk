@@ -5,6 +5,60 @@ import { ESTADOS_FINAIS, STATUS, TRANSICOES, acoesDisponiveis, validarTransicao,
 const status = (e: unknown) => (e as ErroApp).status;
 const tenta = (fn: () => unknown) => { try { fn(); return 0; } catch (e) { return status(e); } };
 
+// As 15 linhas de §5.7, escritas à mão: [de, para, perfis que executam (ou 'sistema')]
+const TABELA_5_7: [Status, Status, string[]][] = [
+  ['AGUARDANDO_APROVACAO', 'NOVO', ['GES', 'COO']],
+  ['AGUARDANDO_APROVACAO', 'REPROVADO', ['GES', 'COO']],
+  ['NOVO', 'EM_ATENDIMENTO', ['N1', 'N2']],
+  ['NOVO', 'CANCELADO', ['N1', 'N2', 'COO', 'solicitante']],
+  ['EM_ATENDIMENTO', 'AGUARDANDO_USUARIO', ['N1', 'N2']],
+  ['EM_ATENDIMENTO', 'AGUARDANDO_TERCEIRO', ['N1', 'N2']],
+  ['EM_ATENDIMENTO', 'ESCALADO_N2', ['N1']],
+  ['EM_ATENDIMENTO', 'RESOLVIDO', ['N1', 'N2']],
+  ['ESCALADO_N2', 'EM_ATENDIMENTO', ['N2']],
+  ['AGUARDANDO_USUARIO', 'EM_ATENDIMENTO', ['N1', 'N2', 'solicitante']],
+  ['AGUARDANDO_USUARIO', 'RESOLVIDO', ['sistema']],
+  ['AGUARDANDO_TERCEIRO', 'EM_ATENDIMENTO', ['N1', 'N2']],
+  ['RESOLVIDO', 'FECHADO', ['solicitante', 'sistema']],
+  ['RESOLVIDO', 'REABERTO', ['solicitante']],
+  ['REABERTO', 'EM_ATENDIMENTO', ['N1', 'N2']],
+];
+
+describe('máquina de estados: cobertura da tabela de §5.7', () => {
+  it.each(TABELA_5_7)('%s -> %s existe na tabela de dados', (de, para, quem) => {
+    const linhas = TRANSICOES.filter((t) => t.de.includes(de) && t.para === para);
+    expect(linhas.length).toBeGreaterThan(0);
+    for (const q of quem) {
+      if (q === 'sistema') expect(linhas.some((l) => l.sistema)).toBe(true);
+      else if (q === 'solicitante') expect(linhas.some((l) => l.solicitante)).toBe(true);
+      else expect(linhas.some((l) => l.perfis.includes(q as never))).toBe(true);
+    }
+  });
+  it('nenhuma transição fora de §5.7 (exceto as ações sem mudança de status)', () => {
+    for (const t of TRANSICOES.filter((x) => x.para !== 'MESMO'))
+      for (const de of t.de) expect(TABELA_5_7.some(([d, p]) => d === de && p === t.para), `${de} -> ${t.para}`).toBe(true);
+  });
+  it('ações de sistema não são executáveis por nenhum perfil', () => {
+    for (const p of ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] as const) {
+      expect(tenta(() => validarTransicao('RESOLVIDO', 'fechar_automatico', p, true, {}))).toBe(403);
+      expect(tenta(() => validarTransicao('AGUARDANDO_USUARIO', 'resolver_automatico', p, true, {}))).toBe(403);
+    }
+  });
+  it('resolver exige solução, causa e tempo gasto', () => {
+    expect(tenta(() => validarTransicao('EM_ATENDIMENTO', 'resolver', 'N1', false, { dados: { solucao: 'x', causa: 'y' } }))).toBe(422);
+    expect(tenta(() => validarTransicao('EM_ATENDIMENTO', 'resolver', 'N1', false, { dados: { solucao: 'x', causa: 'y', tempo_gasto_minutos: 0 } }))).toBe(0);
+    expect(tenta(() => validarTransicao('EM_ATENDIMENTO', 'resolver', 'USU', true, { dados: { solucao: 'x', causa: 'y', tempo_gasto_minutos: 5 } }))).toBe(403);
+  });
+  it('avaliar: só o solicitante USU/GES (L35); ADM solicitante e terceiros não', () => {
+    const d = { dados: { nota_atendimento: 5 } };
+    expect(tenta(() => validarTransicao('RESOLVIDO', 'avaliar', 'USU', true, d))).toBe(0);
+    expect(tenta(() => validarTransicao('RESOLVIDO', 'avaliar', 'GES', true, d))).toBe(0);
+    expect(tenta(() => validarTransicao('RESOLVIDO', 'avaliar', 'ADM', true, d))).toBe(403);
+    expect(tenta(() => validarTransicao('RESOLVIDO', 'avaliar', 'USU', false, d))).toBe(403);
+    expect(tenta(() => validarTransicao('RESOLVIDO', 'avaliar', 'N1', false, d))).toBe(403);
+  });
+});
+
 describe('máquina de estados (§5.7): transições do encontro 5', () => {
   it('aprovar: Aguardando aprovação -> Novo por GES e COO', () => {
     for (const p of ['GES', 'COO'] as const) expect(validarTransicao('AGUARDANDO_APROVACAO', 'aprovar', p, false, {}).para).toBe('NOVO');

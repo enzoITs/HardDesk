@@ -28,3 +28,13 @@ export const filtroChamadosSchema = z.object({
   prioridade: z.enum(PRIORIDADES_CH).optional(),
 });
 export { versaoOpcional };
+
+export const avaliacaoBody = z.object({
+  nota_atendimento: z.coerce.number({ message: 'Informe a nota' }).int('A nota deve ser inteira').min(1, 'A nota vai de 1 a 5').max(5, 'A nota vai de 1 a 5'),
+  comentario: z.string().trim().max(500, 'Máximo 500 caracteres').nullish(),
+  versao: z.coerce.number({ message: 'Informe a versão do chamado' }).int().positive('Informe a versão do chamado'),
+});
+export const reabrirBody = z.object({
+  comentario: z.string().trim().min(5, 'Explique o motivo (mín. 5 caracteres)').max(2000, 'Máximo 2000 caracteres'),
+  versao: z.coerce.number({ message: 'Informe a versão do chamado' }).int().positive('Informe a versão do chamado'),
+});

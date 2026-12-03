@@ -23,6 +23,12 @@ export const permissoes = {
   'fila.n1': ['N1', 'N2', 'COO'],
   'fila.n2': ['N2', 'COO'],
   'mensagem.interna': ['N1', 'N2', 'COO'],
+  // E7
+  'chamado.avaliar': ['USU', 'GES'], // L35: e só o solicitante
+  'artigo.criar': ['N1', 'N2'],
+  'artigo.aprovar': ['COO'],
+  'artigo.consultar': ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'],
+  'painel.consultar': ['ADM', 'COO', 'N1', 'N2', 'GES'],
 } as const satisfies Record<string, readonly Perfil[]>;
 
 export type Acao = keyof typeof permissoes;

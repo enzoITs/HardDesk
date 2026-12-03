@@ -171,7 +171,7 @@ CREATE TABLE chamado_historico (
 CREATE TABLE chamado_pausa (
   id_pausa            SERIAL PRIMARY KEY,
   chamado_id          INTEGER NOT NULL REFERENCES chamado(id_chamado),
-  tipo_pausa          VARCHAR(10) NOT NULL CHECK (tipo_pausa IN ('USUARIO','TERCEIRO')),
+  tipo_pausa          VARCHAR(10) NOT NULL CHECK (tipo_pausa IN ('USUARIO','TERCEIRO','REABERTURA')),
   inicio_pausa        TIMESTAMPTZ NOT NULL,
   fim_pausa           TIMESTAMPTZ,
   segundos_pausados   INTEGER CHECK (segundos_pausados IS NULL OR segundos_pausados >= 0),
