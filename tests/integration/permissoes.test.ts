@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { permissoes } from '../../src/server/policies/permissoes';
 import { Cliente, criarAmbiente, EMAILS, logado, PERFIS_TODOS, type Ambiente } from '../helpers/app';
 
 let amb: Ambiente;
@@ -96,4 +97,51 @@ describe('matriz de permissões (6 perfis + anônimo)', () => {
       expect((await c.post('/api/trocar-senha', { senha_atual: 'x', nova_senha: 'y' })).status).toBe(400);
     }
   });
+});
+
+// E8-T02: todas as chaves de §6, escritas à mão (perfis esperados + uma rota representativa da matriz acima).
+// `rota: null` = ação decidida pela tabela de transições do chamado (coberta em maquina-estados e chamados-transicoes).
+const TODOS: P[] = ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'];
+const CHAVES_6: Record<string, { perfis: P[]; rota: { metodo: string; url: string } | null }> = {
+  'usuario.gerenciar': { perfis: ['ADM'], rota: { metodo: 'get', url: '/api/usuarios' } },
+  'setor.gerenciar': { perfis: ['ADM'], rota: { metodo: 'get', url: '/api/setores' } },
+  'catalogo.editar': { perfis: ['ADM', 'COO'], rota: { metodo: 'post', url: '/api/servicos' } },
+  'catalogo.consultar': { perfis: TODOS, rota: { metodo: 'get', url: '/api/servicos' } },
+  'inventario.editar': { perfis: ['ADM', 'N1', 'N2', 'COO'], rota: { metodo: 'post', url: '/api/ativos' } },
+  'inventario.consultar': { perfis: ['ADM', 'N1', 'N2', 'COO'], rota: { metodo: 'get', url: '/api/ativos' } },
+  'parametro_sla.editar': { perfis: ['ADM', 'COO'], rota: { metodo: 'put', url: '/api/parametros-sla' } },
+  'parametro_sla.consultar': { perfis: ['ADM', 'N1', 'N2', 'COO'], rota: { metodo: 'get', url: '/api/parametros-sla' } },
+  'chamado.abrir': { perfis: TODOS, rota: { metodo: 'post', url: '/api/chamados' } },
+  'chamado.aprovar_servico': { perfis: ['GES', 'COO'], rota: null },
+  'chamado.alterar_prioridade': { perfis: ['N1', 'N2', 'COO'], rota: null },
+  'chamado.assumir': { perfis: ['N1', 'N2', 'COO'], rota: null },
+  'chamado.escalar': { perfis: ['N1', 'N2'], rota: null },
+  'chamado.redistribuir': { perfis: ['N2', 'COO'], rota: null },
+  'fila.n1': { perfis: ['N1', 'N2', 'COO'], rota: { metodo: 'get', url: '/api/filas/n1' } },
+  'fila.n2': { perfis: ['N2', 'COO'], rota: { metodo: 'get', url: '/api/filas/n2' } },
+  'mensagem.interna': { perfis: ['N1', 'N2', 'COO'], rota: null },
+  'chamado.avaliar': { perfis: ['USU', 'GES'], rota: { metodo: 'post', url: '/api/chamados/999/avaliacao' } },
+  'artigo.criar': { perfis: ['N1', 'N2'], rota: { metodo: 'post', url: '/api/artigos' } },
+  'artigo.aprovar': { perfis: ['COO'], rota: { metodo: 'post', url: '/api/artigos/999/aprovar' } },
+  'artigo.consultar': { perfis: TODOS, rota: { metodo: 'get', url: '/api/artigos' } },
+  'painel.consultar': { perfis: ['ADM', 'COO', 'N1', 'N2', 'GES'], rota: { metodo: 'get', url: '/api/painel/sla' } },
+  'opcoes.usuarios': { perfis: ['ADM', 'N1', 'N2', 'COO'], rota: { metodo: 'get', url: '/api/opcoes/usuarios' } },
+};
+
+describe('E8-T02: todas as chaves de permissão de §6 x 6 perfis', () => {
+  it('o código não tem chave que a tabela de §6 não conhece, nem o contrário', () => {
+    expect(Object.keys(permissoes).sort()).toEqual(Object.keys(CHAVES_6).sort());
+  });
+  for (const [chave, esperado] of Object.entries(CHAVES_6)) {
+    it(`${chave}: perfis do código = §6`, () => {
+      expect([...(permissoes as Record<string, readonly string[]>)[chave]].sort()).toEqual([...esperado.perfis].sort());
+    });
+    if (esperado.rota) {
+      it(`${chave}: a rota representativa está na matriz com os mesmos perfis`, () => {
+        const r = ROTAS.find((x) => x.metodo === esperado.rota!.metodo && x.url === esperado.rota!.url);
+        expect(r, `${esperado.rota!.metodo} ${esperado.rota!.url} fora da matriz`).toBeDefined();
+        expect([...r!.permitidos].sort()).toEqual([...esperado.perfis].sort());
+      });
+    }
+  }
 });
