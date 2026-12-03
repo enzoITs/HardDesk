@@ -74,3 +74,16 @@ export async function executar(page: Page, botao: string, preencher?: Record<str
   await expect(dialogo).toBeHidden();
 }
 export const emails = () => readFileSync(ARQ_EMAILS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as { para: string; assunto: string; texto: string });
+
+/** Último e-mail enviado para `para` (caixa simulada em arquivo). */
+export const ultimoEmail = (para: string) => emails().filter((e) => e.para === para).at(-1);
+
+/** Atendimento rápido pela tela: o técnico assume na fila e resolve (usado para preparar o cenário dos roteiros). */
+export async function assumirEResolver(page: Page, tecnico: string, numero: string, nivel: 'Fila N1' | 'Fila N2' = 'Fila N1') {
+  await entrar(page, tecnico);
+  await page.getByRole('link', { name: nivel }).click();
+  await page.getByRole('link', { name: numero }).click();
+  await executar(page, 'Assumir');
+  await executar(page, 'Resolver', { 'Solução aplicada': 'Problema corrigido', Causa: 'Configuração incorreta', 'Tempo gasto (minutos)': '20' });
+  await expect(page.locator('.badge.st-RESOLVIDO')).toBeVisible();
+}
