@@ -149,7 +149,7 @@ describe('ação inexistente ou estado final', () => {
   it('detalhe devolve ações disponíveis por perfil', async () => {
     const c = await abrirChamado(usu);
     expect((await usu.get(`/api/chamados/${c.id_chamado}`)).body.acoes_disponiveis).toEqual(['cancelar']);
-    expect((await n1.get(`/api/chamados/${c.id_chamado}`)).body.acoes_disponiveis.sort()).toEqual(['alterar_prioridade', 'cancelar']);
+    expect((await n1.get(`/api/chamados/${c.id_chamado}`)).body.acoes_disponiveis.sort()).toEqual(['alterar_prioridade', 'assumir', 'cancelar']);
     expect((await ges.get(`/api/chamados/${c.id_chamado}`)).body.acoes_disponiveis).toEqual([]);
   });
 });

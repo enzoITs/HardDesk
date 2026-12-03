@@ -1,10 +1,13 @@
 import type { Ator, Contexto } from '../lib/contexto';
 import { erroNaoEncontrado, erroRegra, erroValidacao, erroVersao } from '../lib/erros';
 import type { Db } from '../lib/db';
-import { somarSegundosUteis } from '../lib/datas-uteis';
+import { segundosUteisEntre, somarSegundosUteis } from '../lib/datas-uteis';
 import type { Paginacao } from '../lib/paginacao';
 import { anoNegocio, calendarioDe } from '../lib/tempo';
 import * as repo from '../repositories/chamados';
+import * as pausas from '../repositories/pausas';
+import { inserirMensagem } from '../repositories/mensagens';
+import * as usuariosRepo from '../repositories/usuarios';
 import { listarHistorico, inserirHistorico } from '../repositories/historico';
 import { proximoNumeroChamado } from '../repositories/sequencia-chamado';
 import * as ativos from '../repositories/ativos';
@@ -84,10 +87,28 @@ async function recalcularPrazos(ctx: Contexto, db: Db, c: repo.ChamadoLinha, pri
   return { prazo_solucao: p.prazo_solucao, ...(c.data_primeira_resposta ? {} : { prazo_resposta: p.prazo_resposta }), alerta_80_enviado: false, alerta_vencido_enviado: false };
 }
 
+/**
+ * Fecha a pausa aberta e recalcula o prazo de solução a partir da retomada (§5.4, L21):
+ * novo prazo = somar(retomada, horas úteis que faltavam quando a pausa começou). Retorna os campos a gravar.
+ */
+export async function encerrarPausa(ctx: Contexto, db: Db, c: repo.ChamadoLinha, agora: Date): Promise<Record<string, unknown>> {
+  const pausa = await pausas.pausaAberta(db, c.id_chamado);
+  if (!pausa) return {};
+  const cal = calendarioDe(ctx);
+  const restante = c.prazo_solucao ? segundosUteisEntre(pausa.inicio_pausa, c.prazo_solucao, cal) : 0;
+  await pausas.fecharPausa(db, pausa.id_pausa, agora, Math.round(segundosUteisEntre(pausa.inicio_pausa, agora, cal)));
+  return {
+    prazo_solucao: c.prazo_solucao ? somarSegundosUteis(agora, restante, cal) : null,
+    alerta_80_enviado: false, alerta_vencido_enviado: false,
+  };
+}
+
 /** Transição única de chamado (§8): valida na tabela de estados, grava histórico e notificação, controla versão (§5.6). */
 export async function transicionar(ctx: Contexto, ator: Ator, id: number, b: TransicaoBody) {
   const { db, relogio } = ctx;
   const atual = await obterVisivel(ctx, ator, id);
+  // Tela desatualizada: 409 antes de qualquer outra regra (§5.6), senão o 2º a assumir receberia 422.
+  if (b.versao !== atual.versao) throw erroVersaoChamado();
   const status = atual.status_chamado as Status;
   const t = validarTransicao(status, b.acao, ator.perfil, atual.solicitante_id === ator.id, { comentario: b.comentario, dados: b.dados });
   const agora = relogio.agora();
@@ -98,7 +119,53 @@ export async function transicionar(ctx: Contexto, ator: Ator, id: number, b: Tra
     let comentario = b.comentario ?? null;
     const notifica: { para: number[]; tipo: string; msg: string }[] = [];
 
+    const assumirCampos = (extra: Record<string, unknown> = {}) => ({
+      atendente_id: ator.id, ultimo_atendente_id: ator.id, nivel_atual: ator.perfil === 'N2' ? 'N2' : 'N1', ...extra,
+    });
     switch (t.acao) {
+      case 'assumir': {
+        // 1ª resposta só na primeira saída de Novo (RN03); a troca de fase zera os alertas (L22)
+        const primeira = status === 'NOVO' && !atual.data_primeira_resposta;
+        campos = { ...campos, ...assumirCampos(primeira ? { data_primeira_resposta: agora, alerta_80_enviado: false, alerta_vencido_enviado: false } : {}) };
+        notifica.push({ para: [atual.solicitante_id], tipo: 'em_atendimento', msg: `Chamado ${atual.numero_chamado} em atendimento` });
+        break;
+      }
+      case 'aguardar_usuario': {
+        await pausas.abrirPausa(trx, { chamado_id: id, tipo_pausa: 'USUARIO', inicio_pausa: agora, prazo_solucao_antes: atual.prazo_solucao });
+        await inserirMensagem(trx, { chamado_id: id, autor_id: ator.id, tipo_mensagem: 'publica', texto: b.comentario!, data_hora: agora });
+        notifica.push({ para: [atual.solicitante_id], tipo: 'pergunta', msg: `Chamado ${atual.numero_chamado}: a TI aguarda sua resposta` });
+        break;
+      }
+      case 'aguardar_terceiro': {
+        const protocolo = String(b.dados?.protocolo).trim().slice(0, 60);
+        await pausas.abrirPausa(trx, { chamado_id: id, tipo_pausa: 'TERCEIRO', inicio_pausa: agora, prazo_solucao_antes: atual.prazo_solucao });
+        campos = { ...campos, protocolo_terceiro: protocolo };
+        comentario = `Protocolo ${protocolo}${b.comentario ? `: ${b.comentario}` : ''}`;
+        notifica.push({ para: [atual.solicitante_id], tipo: 'aguardando_terceiro', msg: `Chamado ${atual.numero_chamado} aguarda um terceiro` });
+        break;
+      }
+      case 'escalar': {
+        campos = { ...campos, atendente_id: null, ultimo_atendente_id: ator.id, nivel_atual: 'N2', foi_escalado: true };
+        comentario = `Motivo: ${String(b.dados?.motivo).trim()} | Testes realizados: ${String(b.dados?.testes_realizados).trim()}`;
+        notifica.push({ para: await destinatariosPorPerfil(trx, ['N2']), tipo: 'escalado', msg: `Chamado ${atual.numero_chamado} escalado para N2` });
+        break;
+      }
+      case 'retomar': {
+        campos = { ...campos, ...(await encerrarPausa(ctx, trx, atual, agora)) };
+        const quemRetomou = ator.id === atual.solicitante_id ? [atual.atendente_id].filter((x): x is number => x != null) : [atual.solicitante_id];
+        notifica.push({ para: quemRetomou, tipo: 'retomado', msg: `Chamado ${atual.numero_chamado} retomado` });
+        break;
+      }
+      case 'redistribuir': {
+        const alvoId = Number(b.dados?.atendente_id);
+        const alvo = Number.isInteger(alvoId) ? await usuariosRepo.buscarUsuario(trx, alvoId) : undefined;
+        if (!alvo || alvo.status_usuario !== 'ATIVO' || !['N1', 'N2'].includes(alvo.perfil_acesso))
+          throw erroValidacao({ 'dados.atendente_id': 'Informe um técnico N1 ou N2 ativo' });
+        campos = { atendente_id: alvo.id_usuario, ultimo_atendente_id: alvo.id_usuario, nivel_atual: alvo.perfil_acesso };
+        comentario = `Atendimento redistribuído${b.comentario ? `: ${b.comentario}` : ''}`;
+        notifica.push({ para: [alvo.id_usuario], tipo: 'redistribuido', msg: `Chamado ${atual.numero_chamado} foi atribuído a você` });
+        break;
+      }
       case 'aprovar': {
         // L14: SLA começa na aprovação (entrada em Novo)
         const servico = (await servicos.buscarServico(trx, atual.servico_id))!;

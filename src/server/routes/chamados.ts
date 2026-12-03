@@ -6,6 +6,8 @@ import { autorizar, exigirLogin } from '../middleware/autorizar';
 import * as svc from '../services/chamados';
 import { abrirChamadoBody, filtroChamadosSchema, transicaoBody } from '../validators/chamado';
 import { idParam } from '../validators/comuns';
+import { rotasPausas } from './atendimento';
+import { rotasMensagens } from './mensagens';
 
 export function rotasChamados(ctx: Contexto): Router {
   const r = Router();
@@ -23,5 +25,7 @@ export function rotasChamados(ctx: Contexto): Router {
     await svc.transicionar(ctx, atorDe(req), id, transicaoBody.parse(req.body));
     res.json(await svc.detalhe(ctx, atorDe(req), id));
   });
+  r.use('/:id/mensagens', rotasMensagens(ctx));
+  r.use('/:id', rotasPausas(ctx));
   return r;
 }

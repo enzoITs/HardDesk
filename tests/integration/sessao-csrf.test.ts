@@ -36,7 +36,8 @@ describe('sessão e cookie', () => {
     expect(horas).toContain(720);
   });
   it('sessão expira após 8 h', async () => {
-    const c = await logado(amb.app, EMAILS.USU);
+    const c = new Cliente(amb.app);
+    await c.login(EMAILS.USU);
     amb.relogio.avancarMinutos(479);
     expect((await c.get('/api/me')).status).toBe(200);
     amb.relogio.avancarMinutos(2);

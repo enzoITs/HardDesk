@@ -62,7 +62,7 @@ export class Cliente {
 
 export async function logado(app: Express, email: string): Promise<Cliente> {
   const c = new Cliente(app);
-  const r = await c.login(email);
+  const r = await c.login(email, SENHA, true); // sessão longa: os testes mexem no relógio
   if (r.status !== 200) throw new Error(`login de teste falhou para ${email}: ${r.status}`);
   return c;
 }

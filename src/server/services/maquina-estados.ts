@@ -28,6 +28,15 @@ export const TRANSICOES: readonly Transicao[] = [
   { acao: 'reprovar', de: ['AGUARDANDO_APROVACAO'], para: 'REPROVADO', perfis: permissoes['chamado.aprovar_servico'], obrigatorios: ['comentario'] },
   { acao: 'cancelar', de: ['NOVO'], para: 'CANCELADO', perfis: ['N1', 'N2', 'COO'], solicitante: true, obrigatorios: ['comentario'] },
   { acao: 'alterar_prioridade', de: ['AGUARDANDO_APROVACAO', 'NOVO', 'EM_ATENDIMENTO', 'ESCALADO_N2', 'REABERTO'], para: 'MESMO', perfis: permissoes['chamado.alterar_prioridade'], obrigatorios: ['comentario', 'dados.prioridade'] },
+  // ---- Encontro 6 ----
+  { acao: 'assumir', de: ['NOVO'], para: 'EM_ATENDIMENTO', perfis: ['N1', 'N2'] }, // L19: §5.7 ∩ §6
+  { acao: 'assumir', de: ['ESCALADO_N2'], para: 'EM_ATENDIMENTO', perfis: ['N2'] },
+  { acao: 'aguardar_usuario', de: ['EM_ATENDIMENTO'], para: 'AGUARDANDO_USUARIO', perfis: ['N1', 'N2'], obrigatorios: ['comentario'] },
+  { acao: 'aguardar_terceiro', de: ['EM_ATENDIMENTO'], para: 'AGUARDANDO_TERCEIRO', perfis: ['N1', 'N2'], obrigatorios: ['dados.protocolo'] },
+  { acao: 'escalar', de: ['EM_ATENDIMENTO'], para: 'ESCALADO_N2', perfis: ['N1'], obrigatorios: ['dados.motivo', 'dados.testes_realizados'] },
+  { acao: 'retomar', de: ['AGUARDANDO_USUARIO'], para: 'EM_ATENDIMENTO', perfis: ['N1', 'N2'], solicitante: true },
+  { acao: 'retomar', de: ['AGUARDANDO_TERCEIRO'], para: 'EM_ATENDIMENTO', perfis: ['N1', 'N2'] },
+  { acao: 'redistribuir', de: ['EM_ATENDIMENTO', 'ESCALADO_N2'], para: 'MESMO', perfis: permissoes['chamado.redistribuir'], obrigatorios: ['dados.atendente_id'] },
 ];
 
 export interface EntradaTransicao { comentario?: string | null; dados?: Record<string, unknown> | null }

@@ -41,6 +41,17 @@ const ROTAS: { metodo: 'get' | 'post' | 'put' | 'patch'; url: string; body?: unk
   { metodo: 'get', url: '/api/chamados/999', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   { metodo: 'post', url: '/api/chamados', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   { metodo: 'post', url: '/api/chamados/999/transicoes', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  // E6
+  { metodo: 'get', url: '/api/chamados/999/mensagens', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/chamados/999/mensagens', body: { texto: 'x' }, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/chamados/999/pausar', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/chamados/999/retomar', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/anexos/999', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/filas/n1', permitidos: ['N1', 'N2', 'COO'] },
+  { metodo: 'get', url: '/api/filas/n2', permitidos: ['N2', 'COO'] },
+  { metodo: 'get', url: '/api/minhas-pendencias', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/notificacoes', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'patch', url: '/api/notificacoes/999/lida', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   // parâmetros de SLA
   { metodo: 'get', url: '/api/parametros-sla', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   { metodo: 'put', url: '/api/parametros-sla', body: {}, permitidos: ['ADM', 'COO'] },

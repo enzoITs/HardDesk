@@ -16,6 +16,13 @@ export const permissoes = {
   'chamado.abrir': ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'],
   'chamado.aprovar_servico': ['GES', 'COO'], // L04: GES e COO aprovam e reprovam
   'chamado.alterar_prioridade': ['N1', 'N2', 'COO'], // L16
+  // E6 (§6; a tabela de transições aplica a interseção com §5.7, L19)
+  'chamado.assumir': ['N1', 'N2', 'COO'],
+  'chamado.escalar': ['N1', 'N2'],
+  'chamado.redistribuir': ['N2', 'COO'],
+  'fila.n1': ['N1', 'N2', 'COO'],
+  'fila.n2': ['N2', 'COO'],
+  'mensagem.interna': ['N1', 'N2', 'COO'],
 } as const satisfies Record<string, readonly Perfil[]>;
 
 export type Acao = keyof typeof permissoes;

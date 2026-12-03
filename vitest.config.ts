@@ -10,6 +10,7 @@ export default defineConfig({
       DATABASE_URL_TEST: process.env.DATABASE_URL_TEST ?? 'postgres://hdti@127.0.0.1:54329/hdti_test',
       TZ_NEGOCIO: 'America/Sao_Paulo',
       MAIL_MODE: 'console',
+      UPLOAD_DIR: '.pg/test-uploads',
     },
   },
 });
