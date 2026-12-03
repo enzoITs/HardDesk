@@ -52,6 +52,17 @@ const ROTAS: { metodo: 'get' | 'post' | 'put' | 'patch'; url: string; body?: unk
   { metodo: 'get', url: '/api/minhas-pendencias', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   { metodo: 'get', url: '/api/notificacoes', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   { metodo: 'patch', url: '/api/notificacoes/999/lida', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  // E7 (§6)
+  { metodo: 'post', url: '/api/chamados/999/avaliacao', body: {}, permitidos: ['USU', 'GES'] },
+  { metodo: 'post', url: '/api/chamados/999/reabrir', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/artigos', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/artigos/999', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/artigos/sugestoes?titulo=abcd', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/artigos', body: {}, permitidos: ['N1', 'N2'] },
+  { metodo: 'put', url: '/api/artigos/999', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'post', url: '/api/artigos/999/aprovar', body: {}, permitidos: ['COO'] },
+  { metodo: 'post', url: '/api/artigos/999/votos', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/painel/sla', permitidos: ['ADM', 'COO', 'N1', 'N2', 'GES'] },
   // parâmetros de SLA
   { metodo: 'get', url: '/api/parametros-sla', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   { metodo: 'put', url: '/api/parametros-sla', body: {}, permitidos: ['ADM', 'COO'] },
