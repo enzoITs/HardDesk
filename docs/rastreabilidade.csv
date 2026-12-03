@@ -1,35 +1,43 @@
 requisito;origem;encontro;tarefa;tela;rota;teste;responsavel;status
-RN01 matriz de prioridade;§5.1;E2,E5;"E2-T03;E5-T02";Abrir chamado;POST /api/chamados;tests/unit/prioridade.test.ts;a definir;planejado
-RN02 prazos de SLA;§5.2;E4,E5;"E4-T04;E5-T03";"Parâmetros SLA; Abrir chamado";GET/PUT /api/parametros-sla;"tests/unit/sla.test.ts; tests/integration/parametros-sla.test.ts";a definir;planejado
-RN03 horas úteis e pausas;§5.3,§5.4;E5,E6,E7;"E5-T01;E6-T01;E6-T04;E7-T01";Detalhe do chamado;/transicoes /pausar /retomar;"tests/unit/datas-uteis.test.ts; e2e criterio-3";a definir;planejado
-RN04 alertas 80% e vencido;§5.5;E6;E6-T09;Notificações;job;tests/integration/job-alertas.test.ts;a definir;planejado
-RN05 alteração de prioridade;§5.1;E5;E5-T08;Detalhe do chamado;POST /transicoes alterar_prioridade;tests/integration/alterar-prioridade.test.ts;a definir;planejado
-RN07/RN11 visibilidade por perfil;§5.10;E5,E6,E7;"E5-T06;E6-T07;E7-T05";Listas e detalhes;"GET /api/chamados*; /mensagens; /artigos*";tests/integration/escopo-*.test.ts;a definir;planejado
-RN08 fechamento automático 72h;§5.9;E7;E7-T04;;job;"tests/integration/job-fechamento.test.ts; e2e criterio-6";a definir;planejado
-RN09 reabertura;§5.8;E7;E7-T02;Detalhe do chamado;POST /api/chamados/:id/reabrir;"tests/unit/reabertura.test.ts; tests/integration/reabrir.test.ts";a definir;planejado
-RF07 notificação no sistema;§9,§5.7;E5,E6;"E5-T07;E6-T08";Notificações;GET /api/notificacoes;tests/integration/notificacao.test.ts;a definir;planejado
-RF16 fechamento/resolução automáticos;§5.9;E7;E7-T04;;job;tests/integration/job-fechamento.test.ts;a definir;planejado
-RF18/T10 painel de SLA e CSV;§10;E7;"E7-T06;E7-T07";Painel;GET /api/painel/sla;"tests/integration/painel.test.ts; painel-csv.test.ts";a definir;planejado
-RNF01 bcrypt custo 12;§1,§7;E3;E3-T06;Login;POST /api/login;tests/integration/auth.test.ts;a definir;planejado
-RNF06 exclusão lógica;§3;E2,E3,E4;"E2-T02;E3-T09;E3-T10;E4-T02;E4-T03";Cadastros;PATCH .../status;tests/integration/exclusao-logica.test.ts;a definir;planejado
-RNF08 LGPD;§7;E3;E3-T11;Todas;todas;tests/integration/lgpd-serializacao.test.ts;a definir;planejado
-RNF09 upload 5MB PDF/JPG/PNG;§7;E6;E6-T07;Mensagens;"POST /mensagens; GET /api/anexos/:id";tests/integration/anexos.test.ts;a definir;planejado
-T01 token de recuperação;§7;E2,E3;"E2-T02;E3-T07";Recuperar senha;POST /api/recuperacao;tests/integration/recuperacao.test.ts;a definir;planejado
-Constraints e índices;§3,§4;E2;"E2-T02;E2-T04";;;tests/integration/schema.test.ts;a definir;planejado
-Relógio injetável;§11.4;E3;E3-T02;;;tests/unit/relogio.test.ts;a definir;planejado
-Formato de erro e HTTP;§8;E3;E3-T03;;;tests/integration/erros.test.ts;a definir;planejado
-Policies em tabela;§6;E3-E7;E3-T04;;;tests/integration/permissoes.test.ts;a definir;planejado
-Auditoria;§11.2;E3,E4;E3-T05;;;tests/integration/auditoria.test.ts;a definir;planejado
-Número CH-AAAA-NNNNNN;§5.6;E5;E5-T04;;;tests/integration/numero-chamado.test.ts;a definir;planejado
-Máquina de estados;§5.7;E5,E6,E7;"E5-T05;E6-T02;E7-T01";Detalhe do chamado;/transicoes;tests/unit/maquina-estados.test.ts;a definir;planejado
-Versão otimista;§5.6;E6,E7;"E6-T03;E7-T01";;;tests/integration/concorrencia.test.ts;a definir;planejado
-Filas e pendências;§8;E6;"E6-T05;E6-T10";Filas;"GET /api/filas/*; /api/minhas-pendencias";"tests/integration/filas.test.ts; pendencias.test.ts";a definir;planejado
-Base de conhecimento;§5.10;E7;E7-T05;Artigos;/api/artigos*;tests/integration/artigos.test.ts;a definir;planejado
-Critério 1;§12;E5;E5-T10;;;tests/e2e/criterio-1.spec.ts;a definir;planejado
-Critério 2;§12;E5;E5-T10;;;tests/e2e/criterio-2.spec.ts;a definir;planejado
-Critério 3;§12;E6;E6-T12;;;tests/e2e/criterio-3.spec.ts;a definir;planejado
-Critério 4;§12;E6;E6-T12;;;tests/e2e/criterio-4.spec.ts;a definir;planejado
-Critério 5;§12;E6;E6-T12;;;tests/e2e/criterio-5.spec.ts;a definir;planejado
-Critério 6;§12;E7;E7-T09;;;tests/e2e/criterio-6.spec.ts;a definir;planejado
-Critério 7;§12;E7;E7-T09;;;tests/e2e/criterio-7.spec.ts;a definir;planejado
-Critério 8;§12;E7;E7-T09;;;tests/e2e/criterio-8.spec.ts;a definir;planejado
+RN01 matriz de prioridade;§5.1;E2,E4,E5;"E2-T03;E4-T05;E5-T02";Abrir chamado;POST /api/chamados;"tests/unit/prioridade.test.ts; tests/integration/chamados-abertura.test.ts; tests/e2e/criterio-1.spec.ts";a definir;implementado e testado
+RN02 prazos de SLA;§5.2;E2,E4,E5;"E2-T03;E4-T04;E5-T03";"Parâmetros de SLA; Abrir chamado";GET/PUT /api/parametros-sla;"tests/unit/sla.test.ts; tests/integration/parametros-sla.test.ts; tests/e2e/roteiro-coo.spec.ts";a definir;implementado e testado
+RN03 horas úteis e pausas;§5.3,§5.4;E5,E6,E7;"E5-T01;E6-T01;E6-T04;E7-T01";Detalhe do chamado;POST /api/chamados/:id/transicoes, /pausar, /retomar;"tests/unit/datas-uteis.test.ts; tests/integration/atendimento.test.ts; tests/e2e/criterio-3.spec.ts";a definir;implementado e testado
+RN04 alertas 80% e vencido;§5.5;E6;E6-T09;Notificações;job de alertas (a cada 5 min);tests/integration/job-alertas.test.ts;a definir;implementado e testado
+RN05 alteração de prioridade;§5.1;E5;E5-T08;Detalhe do chamado;POST /api/chamados/:id/transicoes (alterar_prioridade);"tests/integration/chamados-transicoes.test.ts; tests/e2e/roteiro-n2.spec.ts";a definir;implementado e testado
+RN07/RN11 visibilidade por perfil;§5.10;E5,E6,E7;"E5-T06;E6-T07;E7-T05";"Mensagens; Base de conhecimento";"GET/POST /api/chamados/:id/mensagens; /api/artigos";"tests/integration/escopo-mensagens.test.ts; tests/integration/artigos.test.ts; tests/e2e/criterio-5.spec.ts; tests/e2e/criterio-8.spec.ts";a definir;implementado e testado
+RN08 fechamento automático 72h;§5.9;E7;E7-T04;Detalhe do chamado;job de fechamento (a cada 5 min);"tests/integration/job-fechamento.test.ts; tests/e2e/criterio-6.spec.ts";a definir;implementado e testado
+RN09 reabertura;§5.8;E7;E7-T02;Detalhe do chamado;POST /api/chamados/:id/reabrir;"tests/unit/reabertura.test.ts; tests/integration/resolucao-reabertura.test.ts; tests/e2e/criterio-7.spec.ts";a definir;implementado e testado
+RF07 notificação no sistema;§8;E5,E6;"E5-T07;E6-T08";Notificações;"GET /api/notificacoes; PATCH /api/notificacoes/:id/lida";"tests/integration/atendimento.test.ts; tests/integration/filas-pendencias.test.ts; tests/e2e/criterio-6.spec.ts";a definir;implementado e testado
+RF16 fechamento/resolução automáticos;§5.9;E7;E7-T04;Detalhe do chamado;job de fechamento;"tests/integration/job-fechamento.test.ts; tests/e2e/criterio-6.spec.ts";a definir;implementado e testado
+RF18/T10 painel de SLA e CSV;§10;E7;"E7-T06;E7-T07";Painel de SLA;GET /api/painel/sla (formato=csv);"tests/integration/painel.test.ts; tests/e2e/criterio-8.spec.ts";a definir;implementado e testado
+RNF01 bcrypt custo 12;§7;E3;E3-T06;Login;POST /api/login;tests/integration/auth.test.ts;a definir;implementado e testado
+RNF02 sessão e CSRF;§7;E3;"E3-T06;E3-T08";Todas;cookie hdti_sid + X-CSRF-Token;tests/integration/sessao-csrf.test.ts;a definir;implementado e testado
+RNF06 exclusão lógica;§4;E3,E4;"E3-T09;E3-T10;E4-T02;E4-T03";Cadastros;PATCH /api/*/status;"tests/integration/setores.test.ts; tests/integration/usuarios.test.ts; tests/integration/catalogo.test.ts; tests/integration/inventario.test.ts; tests/e2e/roteiro-adm.spec.ts";a definir;implementado e testado
+RNF08 LGPD;§7;E3;E3-T11;Usuários;GET /api/usuarios;tests/integration/lgpd-serializacao.test.ts;a definir;implementado e testado
+RNF09 upload 5MB PDF/JPG/PNG;§7;E6;E6-T07;Mensagens;"POST /api/chamados/:id/mensagens; GET /api/anexos/:id";"tests/integration/anexos.test.ts; tests/e2e/criterio-5.spec.ts";a definir;implementado e testado
+T01 token de recuperação;§7;E3;E3-T07;Recuperar senha;POST /api/recuperacao;"tests/integration/recuperacao.test.ts; tests/e2e/roteiro-adm.spec.ts";a definir;implementado e testado
+Constraints e índices;§3.1;E2;"E2-T04;E2-T06";;banco;tests/integration/schema.test.ts;a definir;implementado e testado
+Relógio injetável;§11.4;E3;E3-T02;;;tests/unit/relogio.test.ts;a definir;implementado e testado
+Formato de erro e HTTP;§8;E3;E3-T03;;todas;tests/integration/erros.test.ts;a definir;implementado e testado
+Policies em tabela;§6;E3-E7;"E3-T04;E4-T01;E8-T02";;todas;tests/integration/permissoes.test.ts;a definir;implementado e testado
+Auditoria;§7;E3;E3-T05;;todas as escritas;tests/integration/auditoria.test.ts;a definir;implementado e testado
+Número CH-AAAA-NNNNNN;§5.6;E5;E5-T04;Detalhe do chamado;POST /api/chamados;"tests/integration/numero-chamado.test.ts; tests/e2e/criterio-1.spec.ts";a definir;implementado e testado
+Máquina de estados;§5.7;E5,E6,E7;"E5-T05;E6-T02;E7-T01";Detalhe do chamado;POST /api/chamados/:id/transicoes;"tests/unit/maquina-estados.test.ts; tests/integration/chamados-transicoes.test.ts";a definir;implementado e testado
+Versão otimista;§5.6;E6,E7;"E6-T03;E7-T01";Detalhe do chamado;409 em transições e cadastros;"tests/integration/concorrencia.test.ts; tests/integration/resolucao-reabertura.test.ts";a definir;implementado e testado
+Filas e pendências;§8;E6;"E6-T05;E6-T10";"Fila N1; Fila N2; Minhas pendências";"GET /api/filas/n1, /n2; /api/minhas-pendencias";"tests/integration/filas-pendencias.test.ts; tests/e2e/criterio-4.spec.ts";a definir;implementado e testado
+Escopo de dados (404 fora do escopo);§5.10;E5;E5-T06;Meus chamados;GET /api/chamados;"tests/integration/escopo-chamados.test.ts; tests/integration/escopo-mensagens.test.ts";a definir;implementado e testado
+Base de conhecimento;§5.10;E7;"E7-T05;E7-T08";Base de conhecimento;/api/artigos;"tests/integration/artigos.test.ts; tests/e2e/criterio-8.spec.ts";a definir;implementado e testado
+Roteiro ADM;§11.3;E8;E8-T01;Cadastros;todas;tests/e2e/roteiro-adm.spec.ts;a definir;implementado e testado
+Roteiro USU;§11.3;E8;E8-T01;Chamados;todas;tests/e2e/roteiro-usu.spec.ts;a definir;implementado e testado
+Roteiro N1;§11.3;E8;E8-T01;"Fila N1; Chamado";todas;tests/e2e/roteiro-n1.spec.ts;a definir;implementado e testado
+Roteiro N2;§11.3;E8;E8-T01;"Fila N2; Chamado";todas;tests/e2e/roteiro-n2.spec.ts;a definir;implementado e testado
+Roteiro COO;§11.3;E8;E8-T01;"Parâmetros; Catálogo; Painel";todas;tests/e2e/roteiro-coo.spec.ts;a definir;implementado e testado
+Roteiro GES;§11.3;E8;E8-T01;"Aprovações; Painel";todas;tests/e2e/roteiro-ges.spec.ts;a definir;implementado e testado
+Critério 1 (abertura com número, prioridade e prazos);§12;E5;E5-T10;;;tests/e2e/criterio-1.spec.ts;a definir;"implementado e testado; texto da especificação ausente (L02); critério proposto em L39"
+Critério 2 (aprovação do gestor);§12;E5;E5-T10;;;tests/e2e/criterio-2.spec.ts;a definir;"implementado e testado; texto da especificação ausente (L02); critério proposto em L39"
+Critério 3 (pausa recalcula o prazo);§12;E6;E6-T12;;;tests/e2e/criterio-3.spec.ts;a definir;"implementado e testado; texto parcial no plano; completar com a especificação (L02)"
+Critério 4 (atendimento em dois níveis);§12;E6;E6-T12;;;tests/e2e/criterio-4.spec.ts;a definir;"implementado e testado; texto da especificação ausente (L02); critério proposto em L39"
+Critério 5 (mensagens, nota interna e anexos);§12;E6;E6-T12;;;tests/e2e/criterio-5.spec.ts;a definir;"implementado e testado; texto da especificação ausente (L02); critério proposto em L39"
+Critério 6 (fechamento automático em 72 h);§12;E7;E7-T09;;;tests/e2e/criterio-6.spec.ts;a definir;"implementado e testado; texto parcial no plano; completar com a especificação (L02)"
+Critério 7 (avaliação e reabertura);§12;E7;E7-T09;;;tests/e2e/criterio-7.spec.ts;a definir;"implementado e testado; texto da especificação ausente (L02); critério proposto em L39"
+Critério 8 (base de conhecimento e painel com CSV);§12;E7;E7-T09;;;tests/e2e/criterio-8.spec.ts;a definir;"implementado e testado; texto da especificação ausente (L02); critério proposto em L39"
