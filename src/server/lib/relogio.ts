@@ -34,3 +34,20 @@ export class RelogioFixo implements Relogio {
     this.avancarMs(h * 3_600_000);
   }
 }
+
+/**
+ * Só para testes ponta a ponta (variável RELOGIO_ARQUIVO): o instante vem de um arquivo de texto com uma data ISO,
+ * que o teste reescreve para "viajar no tempo". Sem o arquivo (ou com conteúdo inválido), usa o relógio do sistema.
+ */
+export class RelogioArquivo implements Relogio {
+  constructor(private readonly caminho: string, private readonly leitor: (p: string) => string) {}
+  agora(): Date {
+    try {
+      const t = new Date(this.leitor(this.caminho).trim());
+      if (!Number.isNaN(t.getTime())) return t;
+    } catch {
+      /* arquivo ausente: cai no relógio do sistema */
+    }
+    return new Date();
+  }
+}

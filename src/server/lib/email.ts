@@ -26,3 +26,11 @@ export class MailerMemoria implements Mailer {
     return this.enviados[this.enviados.length - 1];
   }
 }
+
+/** Só para testes ponta a ponta (MAIL_MODE=arquivo): uma linha JSON por e-mail, para o teste ler o link de recuperação. */
+export class MailerArquivo implements Mailer {
+  constructor(private readonly gravar: (linha: string) => void) {}
+  async enviar(m: EmailMsg): Promise<void> {
+    this.gravar(JSON.stringify(m) + '\n');
+  }
+}

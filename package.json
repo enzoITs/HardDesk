@@ -14,7 +14,8 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e:preparar": "tsx scripts/e2e-preparar.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -41,3 +41,5 @@ Recomendação A de cada linha é a proposta adotada até o docente responder. D
 | L34 | §8 | Transferir ativo | Muda responsável/setor + log_auditoria | Tabela própria | A | a validar |
 | L35 | §6, §8 | Quem avalia e faixa da nota | Solicitante; 1-5 | GES do setor | A | a validar |
 | L36 | §5.7 | Destino do chamado Reaberto | Fila do nível do último atendente | Sempre N1 | A | a validar |
+| L37 | §5.8, §5.3 | Reabertura e SLA | O tempo em Resolvido não conta: prazo de solução deslocado como numa pausa (pausa sintética `REABERTURA`) | Reiniciar o SLA do zero | A | a validar |
+| L38 | §5.7 | Quantidade de status | O fluxo tem 11 status (incluindo Reprovado e Reaberto); a tabela de §5.7 lista 15 transições | Manter "10 status" do texto | A | a validar |

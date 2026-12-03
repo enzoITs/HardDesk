@@ -29,6 +29,8 @@ export const permissoes = {
   'artigo.aprovar': ['COO'],
   'artigo.consultar': ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'],
   'painel.consultar': ['ADM', 'COO', 'N1', 'N2', 'GES'],
+  // listas curtas para preencher selects da tela (só nome/perfil; sem e-mail, telefone ou matrícula)
+  'opcoes.usuarios': ['ADM', 'N1', 'N2', 'COO'],
 } as const satisfies Record<string, readonly Perfil[]>;
 
 export type Acao = keyof typeof permissoes;

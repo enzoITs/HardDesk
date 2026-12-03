@@ -1,4 +1,6 @@
 import cookieParser from 'cookie-parser';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import express, { type Express, Router } from 'express';
 import type { Contexto } from './lib/contexto';
 import { csrf } from './middleware/csrf';
@@ -12,6 +14,7 @@ import { rotasServicos } from './routes/catalogo';
 import { rotasFilas, rotasNotificacoes, rotasPendencias } from './routes/atendimento';
 import { rotasChamados } from './routes/chamados';
 import { rotasAnexos } from './routes/mensagens';
+import { rotasOpcoes } from './routes/opcoes';
 import { rotasPainel } from './routes/painel';
 import { rotasParametrosSla } from './routes/parametros-sla';
 import { rotasSetores } from './routes/setores';
@@ -40,12 +43,19 @@ export function criarApp(ctx: Contexto): Express {
   api.use('/anexos', rotasAnexos(ctx));
   api.use('/artigos', rotasArtigos(ctx));
   api.use('/painel', rotasPainel(ctx));
+  api.use('/opcoes', rotasOpcoes(ctx));
   api.use('/filas', rotasFilas(ctx));
   api.use('/minhas-pendencias', rotasPendencias(ctx));
   api.use('/notificacoes', rotasNotificacoes(ctx));
   api.use(naoEncontrado);
 
   app.use('/api', api);
+  // Front-end compilado (npm run build:web): arquivos estáticos + fallback para a SPA em rotas que não são /api.
+  const web = path.resolve(process.cwd(), 'dist/web');
+  if (existsSync(path.join(web, 'index.html'))) {
+    app.use(express.static(web, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api(\/|$)).*/, (_req, res) => res.sendFile(path.join(web, 'index.html')));
+  }
   app.use(tratarErros);
   return app;
 }

@@ -63,6 +63,8 @@ const ROTAS: { metodo: 'get' | 'post' | 'put' | 'patch'; url: string; body?: unk
   { metodo: 'post', url: '/api/artigos/999/aprovar', body: {}, permitidos: ['COO'] },
   { metodo: 'post', url: '/api/artigos/999/votos', body: {}, permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
   { metodo: 'get', url: '/api/painel/sla', permitidos: ['ADM', 'COO', 'N1', 'N2', 'GES'] },
+  { metodo: 'get', url: '/api/opcoes/setores', permitidos: ['ADM', 'USU', 'N1', 'N2', 'COO', 'GES'] },
+  { metodo: 'get', url: '/api/opcoes/usuarios', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   // parâmetros de SLA
   { metodo: 'get', url: '/api/parametros-sla', permitidos: ['ADM', 'N1', 'N2', 'COO'] },
   { metodo: 'put', url: '/api/parametros-sla', body: {}, permitidos: ['ADM', 'COO'] },

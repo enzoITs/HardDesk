@@ -31,7 +31,7 @@ export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     loginBloqueioMinutos: n(env.LOGIN_BLOQUEIO_MINUTOS, 15),
     recuperacaoValidadeMinutos: n(env.RECUPERACAO_VALIDADE_MINUTOS, 60),
     producao: env.NODE_ENV === 'production',
-    rateLimit: { janelaMs: 60_000, max: 30 },
+    rateLimit: { janelaMs: 60_000, max: n(env.RATE_LIMIT_MAX, 30) },
     sessaoHoras: 8,
     sessaoLongaDias: 30,
   };
